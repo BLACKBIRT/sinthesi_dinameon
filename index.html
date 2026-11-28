@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Σύνθεση Δυνάμεων</title>
+
+<!-- 1. FAVICON (Εικονίδιο Καρτέλας) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%233b82f6'/%3E%3Cpath d='M20 80 L80 20 M80 20 L80 50 M80 20 L50 20' stroke='white' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+
 <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -64,7 +68,7 @@
   }
 
   .panel {
-    width: 400px; /* Πιο φαρδύ για να χωράει ο πίνακας */
+    width: 400px;
     background: #ffffff;
     padding: 20px;
     overflow-y: auto;
@@ -74,8 +78,28 @@
     box-shadow: -4px 0 15px rgba(0,0,0,0.03);
     z-index: 10;
   }
-  .header h1 { font-size: 22px; color: #1e293b; margin-bottom: 6px; font-weight: 800; }
-  .header p { font-size: 14px; color: #64748b; font-weight: 600; }
+  
+  /* 2. LOGO & HEADER */
+  .header { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    margin-bottom: 6px;
+  }
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+    background: #eff6ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #3b82f6;
+    font-size: 20px;
+    border: 2px solid #bfdbfe;
+  }
+  .header-text h1 { font-size: 22px; color: #1e293b; font-weight: 800; line-height: 1.1; }
+  .header-text p { font-size: 14px; color: #64748b; font-weight: 600; margin-top: 2px;}
   
   .info-box {
     background: #eff6ff;
@@ -220,7 +244,6 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.2);
   }
 
-  /* Πίνακας Ανάλυσης */
   .analysis-table-container {
     overflow-x: auto;
     border: 2px solid #e2e8f0;
@@ -309,7 +332,6 @@ const METHODS = [
   { id: 'polygon', label: 'Πολύγωνο' },
 ];
 
-// --- Math helpers ---
 const deg2rad = d => d * Math.PI / 180;
 const rad2deg = r => r * 180 / Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -328,7 +350,6 @@ function resultant(forces) {
   return { mag: Math.hypot(Rx, Ry), ang: rad2deg(Math.atan2(Ry, Rx)), Rx, Ry };
 }
 
-// --- Draw helpers ---
 function drawArrow(ctx, x1, y1, x2, y2, color, width = 4) {
   const angle = Math.atan2(y2 - y1, x2 - x1);
   const headLen = 16;
@@ -364,7 +385,6 @@ function drawLabel(ctx, x, y, text, color) {
   ctx.fillText(text, x, y);
 }
 
-// --- Main App Component ---
 function App() {
   const [method, setMethod] = useState('parallelogram');
   const [forces, setForces] = useState(INITIAL_FORCES);
@@ -405,7 +425,6 @@ function App() {
     const { w, h, origin } = sizeRef.current;
     ctx.clearRect(0, 0, w, h);
 
-    // Πλέγμα
     const step = 40;
     ctx.strokeStyle = '#f1f5f9';
     ctx.lineWidth = 1;
@@ -414,7 +433,6 @@ function App() {
     for (let y = origin.y % step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
     ctx.stroke();
 
-    // Άξονες
     ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -422,7 +440,6 @@ function App() {
     ctx.moveTo(origin.x, 0); ctx.lineTo(origin.x, h);
     ctx.stroke();
     
-    // Γράμματα αξόνων
     ctx.fillStyle = '#94a3b8';
     ctx.font = '800 14px Nunito, sans-serif';
     ctx.fillText('x', w - 20, origin.y - 10);
@@ -578,7 +595,6 @@ function App() {
 
   const R = resultant(visibleForces);
   
-  // Υπολογισμός δεδομένων για τον πίνακα
   const tableData = visibleForces.map(f => {
     const fx = f.mag * Math.cos(deg2rad(f.ang));
     const fy = f.mag * Math.sin(deg2rad(f.ang));
@@ -607,9 +623,15 @@ function App() {
       </div>
 
       <div className="panel">
+        {/* 2. ΝΕΟ HEADER ΜΕ LOGO */}
         <div className="header">
-          <h1>Σύνθεση Δυνάμεων</h1>
-          <p>Μέθοδος: {METHODS.find(m => m.id === method)?.label}</p>
+          <div className="logo-icon">
+            <i className="fa-solid fa-arrow-trend-up"></i>
+          </div>
+          <div className="header-text">
+            <h1>Σύνθεση Δυνάμεων</h1>
+            <p>Μέθοδος: {METHODS.find(m => m.id === method)?.label}</p>
+          </div>
         </div>
 
         <div className="info-box">
@@ -674,7 +696,6 @@ function App() {
           </div>
         ))}
 
-        {/* Ο ΠΙΝΑΚΑΣ ΑΝΑΛΥΣΗΣ ΕΜΦΑΝΙΖΕΤΑΙ ΜΟΝΟ ΣΤΙΣ ΣΥΝΙΣΤΩΣΕΣ */}
         {method === 'components' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
             <label style={{ fontSize: '14px', color: '#1e293b', fontWeight: 800 }}>
